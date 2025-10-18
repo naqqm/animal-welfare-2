@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style/admin.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Администрирование — NewLife</title>
+     <style>
+        /* Десктопное меню — показываем по умолчанию */
+        .header-menu,
+        .header-actions {
+            display: flex;
+            gap: 20px;
+            justify-items: center;
+        }
+
+
+        .menu-list {
+            display: flex;
+            align-items: center;
+            gap: 50px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+
+        }
+
+
+        .navigation-search {
+            display: flex;
+        }
+
+        .pet-search {
+            padding: 6px 10px;
+            border: 2px solid #000000;
+            border-radius: 50px;
+            height: 40px;
+            width: 189px;
+        }
+
+        .registration {
+            background: #ffffff;
+            color: rgb(0, 0, 0);
+            border: solid 2px #000;
+            border-radius: 50px;
+            cursor: pointer;
+
+        }
+
+        /* === Бургер-меню (мобильное) === */
+        .burger-menu {
+            display: none;
+            /* скрыт на десктопе */
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 24px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .burger-menu span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background: #000;
+            border-radius: 50px;
+            transition: 0.3s;
+        }
+
+        /* Мобильное меню — изначально скрыто */
+        .mobile-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .mobile-search {
+            width: 100%;
+        }
+
+        .mobile-search .pet-search {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .mobile-menu-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .mobile-menu-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            text-align: center;
+            text-decoration: none;
+            color: #000000;
+            font-weight: bold;
+        }
+
+        .mobile-btn {
+            border: 2px solid #000000;
+            border-radius: 50px;
+            width: 189px;
+            height: 40px;
+            padding-inline: 25px;
+            background: #e3f9dc;
+            color: rgb(0, 0, 0);
+        }
+
+
+        /* === Адаптив: мобильные стили (до 768px) === */
+        @media (max-width: 1024px) {
+            .header {
+                position: relative;
+            }
+
+            /* Скрываем десктопное меню и кнопки */
+            .header-menu,
+            .header-actions {
+                display: none;
+            }
+
+            /* Показываем бургер */
+            .burger-menu {
+                display: flex;
+            }
+
+            /* Открытое мобильное меню */
+            .mobile-menu.active {
+                display: flex;
+            }
+
+            /* Анимация бургера при открытии */
+            .burger-menu.active span:nth-child(1) {
+                transform: rotate(45deg) translate(6px, 6px);
+            }
+
+            .burger-menu.active span:nth-child(2) {
+                opacity: 0;
+            }
+
+            .burger-menu.active span:nth-child(3) {
+                transform: rotate(-45deg) translate(6px, -6px);
+            }
+        }
+
+        .reviews-container {
+            max-width: 1200px;
+            margin: 0px auto;
+            background-color: #d9f2d9;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .slider-wrapper {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            padding: 0 100px;
+            /* Отступы для стрелок */
+            overflow-x: hidden;
+        }
+
+        .review-card {
+            width: 300px;
+            background-color: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .reviewer-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .stars {
+            color: gold;
+            font-size: 14px;
+        }
+
+        .review-image {
+            width: 100%;
+            height: 200px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .review-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .review-text {
+            margin-bottom: 10px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .review-date {
+            font-size: 13px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .slider-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slider-nav:hover {
+            background: white;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .prev {
+            left: 10px;
+        }
+
+        .next {
+            right: 10px;
+        }
+
+        @media (max-width: 768px) {
+
+            /* 1. Уменьшаем отступы вокруг */
+            .reviews-section {
+                padding: 15px;
+                margin: 20px auto;
+            }
+
+            /* 2. Заголовок — меньше шрифт */
+            .section-title {
+                font-size: 20px;
+                margin-bottom: 20px;
+            }
+
+            /* 3. Стрелки перемещаются ближе к краю */
+            .reviews-slider-container {
+                padding: 0 20px;
+            }
+
+            .prev {
+                left: 5px;
+            }
+
+            .next {
+                right: 5px;
+            }
+
+            .slider-nav {
+                width: 34px;
+                height: 34px;
+                font-size: 20px;
+            }
+
+            /* 4. Карточки становятся уже и центрируются */
+            .review-slide {
+                min-width: 280px;
+            }
+
+            /* 5. Текст отзывов — чуть компактнее */
+            .review-card {
+                padding: 15px;
+            }
+
+            .review-image {
+                height: 180px;
+            }
+
+            .review-text {
+                font-size: 13px;
+            }
+
+            .review-date {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            /* Дополнительно: на очень узких — ещё компактнее */
+            .review-slide {
+                min-width: 260px;
+            }
+
+            .review-image {
+                height: 160px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Шапка -->
+    <header class="header">
+        <a href="index.html"><img class="logo-img" src="images/svg/logo.svg" alt="logo" width="130" height="130"
+                loading="lazy"></a>
+
+        <!-- Бургер-кнопка (видна только на мобильных) -->
+        <button class="burger-menu" aria-label="Открыть меню" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <!-- Мобильное меню (изначально скрыто) -->
+    <nav class="mobile-menu" id="mobile-nav" aria-hidden="true">
+      <form id="mobile-search-form" class="mobile-search" method="get" autocomplete="on">
+        <label class="search">
+          <input type="text" class="pet-search" name="search" placeholder="Поиск" maxlength="500">
+        </label>
+      </form>
+
+      <ul class="mobile-menu-list">
+        <li><a href="add.html" class="mobile-menu-link">ДОБАВИТЬ</a></li>
+        <li><a href="#" class="mobile-menu-link">ОТЗЫВЫ</a></li>
+        <li><a href="admin.html" class="mobile-menu-link">АДМИНИСТРАЦИЯ</a></li>
+        <li>
+          <a href="register.html" class="mobile-btn">РЕГИСТРАЦИЯ</a>
+        </li>
+        <li>
+          <a href="login.html" class="mobile-btn">ЛИЧНЫЙ КАБИНЕТ</a>
+        </li>
+      </ul>
+    </nav>
+        <!-- Десктопное меню (скрывается на мобильных) -->
+        <nav class="header-menu" id="nav">
+            <div class="search-menu">
+                <ul class="menu-list">
+                    <form id="search-form" class="navigation-search" method="get" autocomplete="on">
+                        <label class="search">
+                            <input type="text" class="pet-search" name="search" placeholder="Поиск" maxlength="500">
+                            <button type="submit" class="search-btn"></button>
+                        </label>
+                    </form>
+            </div>
+            <div class="search-menu">
+                <li class="menu-item">
+                    <a href="add.html" class="menu-link">ДОБАВИТЬ</a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" class="menu-link">ОТЗЫВЫ</a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin.html" class="menu-link">АДМИНИСТРАЦИЯ</a>
+                </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Десктопные кнопки (скрываются на мобильных) -->
+        <div class="header-actions">
+            <a href="register.html"><input type="button" value="РЕГИСТРАЦИЯ" class="registration"></a>
+            <a href="login.html"><input type="button" value="ЛИЧНЫЙ КАБИНЕТ" class="registration"></a>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <div class="container">
+        <div class="controls">
+            <div class="control-group">
+                <label for="sort-date">Сортировка по дате</label>
+                <select id="sort-date">
+                    <option value="newest">Сначала новые</option>
+                    <option value="oldest">Сначала старые</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="sort-status">Сортировка по статусу</label>
+                <select id="sort-status">
+                    <option value="all">Все статусы</option>
+                    <option value="moderation">На модерации</option>
+                    <option value="active">Активно</option>
+                    <option value="found">Найдено</option>
+                    <option value="archived">В архиве</option>
+                </select>
+            </div>
+        </div>
+        <h1 class="h">
+            На модерации
+        </h1>
+        <div class="cards-grid" id="cards-container">
+
+        </div>
+    </div>
+
+    <section class="animals-cards-section">
+        <h1 class="h">Карточки с найденными животными</h1>
+        <div class="animals-grid">
+            <div class="animal-card">
+                <div class="animal-card-image">
+                    <a href=""><img class="animal" src="images/овчарка.png" alt="Собака"></a>
+                </div>
+                <div class="animal-card-content">
+                    <div class="animal-card-text">
+                        Нашёл своего Пса через ваше приложение буквально через 3 дня. Спасибо вам огромное.
+                    </div>
+                    <div class="contact-info">
+                        <strong>Контактный номер:</strong> 8(910)142-65-32<br>
+                        <strong>Дата отзыва:</strong> 17.08.2025
+                    </div>
+                    <div class="user-type">• Пользователь</div>
+                </div>
+            </div>
+            <div class="animal-card">
+                <div class="animal-card-image">
+                    <a href=""><img class="animal" src="images/собеке 2.png" alt="Собака"></a>
+                </div>
+                <div class="animal-card-content">
+                    <div class="animal-card-text">
+                        Нашёл своего Пса через ваше приложение буквально через 3 дня. Спасибо вам огромное.
+                    </div>
+                    <div class="contact-info">
+                        <strong>Контактный номер:</strong> 8(910)142-65-32<br>
+                        <strong>Дата отзыва:</strong> 17.08.2025
+                    </div>
+                    <div class="user-type">• Пользователь</div>
+                </div>
+    </section>
+    <!--Подвал-->
+    <footer>
+        <div class="footer-conteiner">
+            <div class="footer-connection">
+                <a href="index.html"><img class="logo-img" src="images/svg/logo.svg" alt="logo" width="100" height="100"
+                        loading="lazy"></a>
+
+                <span class="connection"> Связь с нами:</span>
+                <div class="tel">
+                    <a href="tel: +78001234567">Телефон: "8(800)123-45-67"</a>
+                </div>
+
+                <div class="mail">
+                    <a href="mailto: mail@newlife.ru">Напишите нам: mail@newlife.ru</a>
+
+                </div>
+            </div>
+
+            <div class="social">
+                <a href="http://"><img src="icons/VK Circled.png" alt=""></a>
+                <a href="http://"><img src="icons/Telegram App.png" alt=""></a>
+                <a href="http://"><img src="icons/WhatsApp.png" alt=""></a>
+            </div>
+
+            <div class="footer-navigation">
+                <ul>
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="">Найдено животное</a></li>
+                    <li><a href="search.html">Поиск</a></li>
+                </ul>
+            </div>
+
+
+            <div class="actions-footer">
+                <a href="register.html"><input type="button" value="Регистрация" class="registration-footer"></a>
+                <a href="login.html"><input type="button" value="Авторизация" class="registration-footer"></a>
+                <a href="profile.html"><input type="button" value="личный КАБИНЕТ" class="registration-footer"></a>
+            </div>
+
+        </div>
+    </footer>
+
+    <script>
+        // Данные объявлений (в реальном проекте — из API)
+        const announcements = [
+            {
+                id: 1,
+                image: src = "images/собеке 2.png",
+                text: "Нашёл пса в парке. Очень дружелюбный, без ошейника.",
+                phone: "8(910)142-65-32",
+                date: "2025-04-01",
+                district: "Центр",
+                status: "moderation" // по умолчанию
+            },
+            {
+                id: 2,
+                image: src = "images/собеке 2.png",
+                text: "Кот сидит у подъезда уже 3 дня. Кажется, потерялся.",
+                phone: "8(920)555-12-34",
+                date: "2025-03-28",
+                district: "Ленинский",
+                status: "moderation"
+            },
+            {
+                id: 3,
+                image: src = "images/собеке 2.png",
+                text: "Хорёк найден в ЦПКиО. Ищем хозяев.",
+                phone: "8(930)111-22-33",
+                date: "2025-04-02",
+                district: "Советский",
+                status: "active"
+            },
+
+        ];
+
+        // Функция форматирования даты
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        // Функция получения текста статуса
+        function getStatusText(status) {
+            const map = {
+                moderation: "На модерации",
+                active: "Активно",
+                found: "Найдено",
+                archived: "В архиве"
+            };
+            return map[status] || "Неизвестно";
+        }
+
+        // Функция получения класса цвета
+        function getStatusClass(status) {
+            return `status-${status}`;
+        }
+
+        // Рендер карточек
+        function renderCards(data) {
+            const container = document.getElementById('cards-container');
+            container.innerHTML = '';
+
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="${item.image}" alt="Животное" class="card-img">
+                    <div class="card-content">
+                        <p class="card-text">${item.text}</p>
+                        <div class="card-info">
+                            <strong>Телефон:</strong> ${item.phone}<br>
+                            <strong>Дата:</strong> ${formatDate(item.date)}<br>
+                            <strong>Район:</strong> ${item.district}
+                        </div>
+                        <select class="status-select" data-id="${item.id}">
+                            <option value="moderation" ${item.status === 'moderation' ? 'selected' : ''}>На модерации</option>
+                            <option value="active" ${item.status === 'active' ? 'selected' : ''}>Активно</option>
+                            <option value="found" ${item.status === 'found' ? 'selected' : ''}>Найдено</option>
+                            <option value="archived" ${item.status === 'archived' ? 'selected' : ''}>В архиве</option>
+                        </select>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Навешиваем обработчики на селекты
+            document.querySelectorAll('.status-select').forEach(select => {
+                select.addEventListener('change', (e) => {
+                    const id = e.target.dataset.id;
+                    const newStatus = e.target.value;
+
+                    // В реальном проекте: отправить запрос на сервер
+                    console.log(`Обновление объявления ID=${id} → статус: ${newStatus}`);
+
+                    // Обновляем локальные данные (для демо)
+                    const item = announcements.find(a => a.id == id);
+                    if (item) {
+                        item.status = newStatus;
+                        // Опционально: перекрасить текст или добавить уведомление
+                        alert(`Статус объявления #${id} изменён на "${getStatusText(newStatus)}"`);
+                    }
+                });
+            });
+        }
+
+        // Сортировка
+        function sortAnnouncements() {
+            const sortByDate = document.getElementById('sort-date').value;
+            const sortByStatus = document.getElementById('sort-status').value;
+
+            let filtered = [...announcements];
+
+            // Фильтр по статусу
+            if (sortByStatus !== 'all') {
+                filtered = filtered.filter(a => a.status === sortByStatus);
+            }
+
+            // Сортировка по дате
+            filtered.sort((a, b) => {
+                const dateA = new Date(a.date);
+                const dateB = new Date(b.date);
+                if (sortByDate === 'newest') {
+                    return dateB - dateA;
+                } else {
+                    return dateA - dateB;
+                }
+            });
+
+            renderCards(filtered);
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCards(announcements);
+
+            // Обработчики сортировки
+            document.getElementById('sort-date').addEventListener('change', sortAnnouncements);
+            document.getElementById('sort-status').addEventListener('change', sortAnnouncements);
+
+            // Бургер-меню
+            const burger = document.querySelector('.burger-menu');
+            const mobileMenu = document.getElementById('mobile-menu');
+            burger?.addEventListener('click', () => {
+                mobileMenu.classList.toggle('active');
+            });
+        });
+    </script>
+
+</body>
+
+</html>

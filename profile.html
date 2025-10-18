@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <link rel="stylesheet" href="style/profile.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Профиль пользователя</title>
+  <style>
+    /* Десктопное меню — показываем по умолчанию */
+    .header-menu,
+    .header-actions {
+      display: flex;
+      gap: 50px;
+      justify-items: center;
+    }
+
+
+    .menu-list {
+      display: flex;
+      align-items: center;
+      gap: 50px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+
+    }
+
+
+    .navigation-search {
+      display: flex;
+    }
+
+    .pet-search {
+      padding: 6px 10px;
+      border: 2px solid #000000;
+      border-radius: 50px;
+      height: 40px;
+      width: 189px;
+    }
+
+    .registration {
+      background: #ffffff;
+      color: rgb(0, 0, 0);
+      border: solid 2px #000;
+      border-radius: 50px;
+      cursor: pointer;
+
+    }
+
+    /* === Бургер-меню (мобильное) === */
+    .burger-menu {
+      display: none;
+      /* скрыт на десктопе */
+      flex-direction: column;
+      justify-content: space-between;
+      width: 30px;
+      height: 24px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .burger-menu span {
+      display: block;
+      height: 3px;
+      width: 100%;
+      background: #000;
+      border-radius: 50px;
+      transition: 0.3s;
+    }
+
+    /* Мобильное меню — изначально скрыто */
+    .mobile-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      padding: 20px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .mobile-search {
+      width: 100%;
+    }
+
+    .mobile-search .pet-search {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mobile-menu-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mobile-menu-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px;
+      text-align: center;
+      text-decoration: none;
+      color: #000000;
+      font-weight: bold;
+    }
+
+    .mobile-btn {
+      border: 2px solid #000000;
+      border-radius: 50px;
+      width: 189px;
+      height: 40px;
+      padding-inline: 25px;
+      background: #e3f9dc;
+      color: rgb(0, 0, 0);
+    }
+
+
+    /* === Адаптив: мобильные стили (до 768px) === */
+    @media (max-width: 1024px) {
+      .header {
+        position: relative;
+      }
+
+      /* Скрываем десктопное меню и кнопки */
+      .header-menu,
+      .header-actions {
+        display: none;
+      }
+
+      /* Показываем бургер */
+      .burger-menu {
+        display: flex;
+      }
+
+      /* Открытое мобильное меню */
+      .mobile-menu.active {
+        display: flex;
+      }
+
+      /* Анимация бургера при открытии */
+      .burger-menu.active span:nth-child(1) {
+        transform: rotate(45deg) translate(6px, 6px);
+      }
+
+      .burger-menu.active span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .burger-menu.active span:nth-child(3) {
+        transform: rotate(-45deg) translate(6px, -6px);
+      }
+    }
+
+    .reviews-container {
+      max-width: 1200px;
+      margin: 0px auto;
+      background-color: #d9f2d9;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .slider-wrapper {
+      display: flex;
+      gap: 25px;
+      align-items: center;
+      padding: 0 100px;
+      /* Отступы для стрелок */
+      overflow-x: hidden;
+    }
+
+    .review-card {
+      width: 300px;
+      background-color: white;
+      border-radius: 15px;
+      padding: 15px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .reviewer-name {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .stars {
+      color: gold;
+      font-size: 14px;
+    }
+
+    .review-image {
+      width: 100%;
+      height: 200px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .review-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .review-text {
+      margin-bottom: 10px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .review-date {
+      font-size: 13px;
+      color: #666;
+      font-weight: bold;
+    }
+
+    .slider-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.8);
+      border: none;
+      font-size: 24px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slider-nav:hover {
+      background: white;
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .prev {
+      left: 10px;
+    }
+
+    .next {
+      right: 10px;
+    }
+
+    @media (max-width: 768px) {
+
+      /* 1. Уменьшаем отступы вокруг */
+      .reviews-section {
+        padding: 15px;
+        margin: 20px auto;
+      }
+
+      /* 2. Заголовок — меньше шрифт */
+      .section-title {
+        font-size: 20px;
+        margin-bottom: 20px;
+      }
+
+      /* 3. Стрелки перемещаются ближе к краю */
+      .reviews-slider-container {
+        padding: 0 20px;
+      }
+
+      .prev {
+        left: 5px;
+      }
+
+      .next {
+        right: 5px;
+      }
+
+      .slider-nav {
+        width: 34px;
+        height: 34px;
+        font-size: 20px;
+      }
+
+      /* 4. Карточки становятся уже и центрируются */
+      .review-slide {
+        min-width: 280px;
+      }
+
+      /* 5. Текст отзывов — чуть компактнее */
+      .review-card {
+        padding: 15px;
+      }
+
+      .review-image {
+        height: 180px;
+      }
+
+      .review-text {
+        font-size: 13px;
+      }
+
+      .review-date {
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+
+      /* Дополнительно: на очень узких — ещё компактнее */
+      .review-slide {
+        min-width: 260px;
+      }
+
+      .review-image {
+        height: 160px;
+      }
+    }
+  </style>
+</head>
+
+<!-- для шапки -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const burger = document.querySelector('.burger-menu');
+        const mobileMenu = document.getElementById('mobile-nav');
+
+        if (!burger || !mobileMenu) return;
+
+        burger.addEventListener('click', () => {
+            const isExpanded = burger.getAttribute('aria-expanded') === 'true';
+            burger.setAttribute('aria-expanded', !isExpanded);
+            mobileMenu.setAttribute('aria-hidden', isExpanded);
+            burger.classList.toggle('active');
+            mobileMenu.classList.toggle('active');
+        });
+
+        // Закрытие меню при клике вне его области (опционально)
+        document.addEventListener('click', (e) => {
+            if (!mobileMenu.contains(e.target) && !burger.contains(e.target) && mobileMenu.classList.contains('active')) {
+                burger.setAttribute('aria-expanded', 'false');
+                mobileMenu.setAttribute('aria-hidden', 'true');
+                burger.classList.remove('active');
+                mobileMenu.classList.remove('active');
+            }
+        });
+    });
+</script>
+<body>
+  <!-- Шапка -->
+  <header class="header">
+    <a href="index.html"><img class="logo-img" src="images/svg/logo.svg" alt="logo" width="130" height="130"
+        loading="lazy"></a>
+
+    <!-- Бургер-кнопка (видна только на мобильных) -->
+    <button class="burger-menu" aria-label="Открыть меню" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <!-- Мобильное меню (изначально скрыто) -->
+    <nav class="mobile-menu" id="mobile-nav" aria-hidden="true">
+      <form id="mobile-search-form" class="mobile-search" method="get" autocomplete="on">
+        <label class="search">
+          <input type="text" class="pet-search" name="search" placeholder="Поиск" maxlength="500">
+        </label>
+      </form>
+
+      <ul class="mobile-menu-list">
+        <li><a href="add.html" class="mobile-menu-link">ДОБАВИТЬ</a></li>
+        <li><a href="#" class="mobile-menu-link">ОТЗЫВЫ</a></li>
+        <li><a href="admin.html" class="mobile-menu-link">АДМИНИСТРАЦИЯ</a></li>
+        <li>
+          <a href="register.html" class="mobile-btn">РЕГИСТРАЦИЯ</a>
+        </li>
+        <li>
+          <a href="login.html" class="mobile-btn">ЛИЧНЫЙ КАБИНЕТ</a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Десктопное меню (скрывается на мобильных) -->
+    <nav class="header-menu" id="nav">
+      <div class="search-menu">
+        <ul class="menu-list">
+          <form id="search-form" class="navigation-search" method="get" autocomplete="on">
+            <label class="search">
+              <input type="text" class="pet-search" name="search" placeholder="Поиск" maxlength="500">
+              <button type="submit" class="search-btn"></button>
+            </label>
+          </form>
+      </div>
+      <div class="search-menu">
+        <li class="menu-item">
+          <a href="add.html" class="menu-link">ДОБАВИТЬ</a>
+        </li>
+        <li class="menu-item">
+          <a href="#" class="menu-link">ОТЗЫВЫ</a>
+        </li>
+        <li class="menu-item">
+          <a href="admin.html" class="menu-link">АДМИНИСТРАЦИЯ</a>
+        </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Десктопные кнопки (скрываются на мобильных) -->
+    <div class="header-actions">
+      <a href="register.html"><input type="button" value="РЕГИСТРАЦИЯ" class="registration"></a>
+      <a href="login.html"><input type="button" value="Авторизация" class="registration"></a>
+    </div>
+  </header>
+
+
+  <!-- Основное содержимое -->
+  <main class="main-content">
+    <section class="profile-section">
+      <h2 class="section-title">Личный кабинет</h2>
+      <div class="profile-card">
+        <div class="avatar-placeholder"></div>
+        <div class="user-info">
+          <div class="info-row">
+            <strong>Имя:</strong> Алексей
+          </div>
+          <div class="info-row">
+            <strong>Номер телефона:</strong> +7 (952) 125-17-13
+            <button class="edit-btn">Изменить</button>
+          </div>
+          <div class="info-row">
+            <strong>e-mail:</strong> alexkoreshkov@yandex.ru
+            <button class="edit-btn">Изменить</button>
+          </div>
+        </div>
+        <div class="stats-info">
+          <div><strong>Дата регистрации:</strong> 14.07.2025</div>
+          <div><strong>Количество прошедших дней:</strong> 92 дня</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ads-summary">
+      <div class="stat-item"><strong>Всего объявлений:</strong> 12</div>
+      <div class="stat-item"><strong>Вернувшиеся животные:</strong> 2</div>
+    </section>
+
+    <!-- Активно -->
+    <section class="ads-category">
+      <h3 class="category-title">Активно</h3>
+      <div class="ads-grid">
+        <!-- Объявление 1 -->
+        <div class="ad-card">
+          <img src="images/собеке.png" alt="Собака" class="ad-image" />
+          <div class="ad-text">
+            <p>Нашёл своего Пса через ваше приложение буквально через 3 дня. Спасибо вам огромное.</p>
+            <strong>Контактный номер:</strong> 8(910)142-65-32<br>
+            <strong>Дата отзыва:</strong> 17.08.2025<br>
+            <strong>Район:</strong>
+          </div>
+        </div>
+        <!-- Объявление 2 -->
+        <div class="ad-card">
+          <img src="images/собеке.png" alt="Собака" class="ad-image" />
+          <div class="ad-text">
+            <p>Нашёл своего Пса через ваше приложение буквально через 3 дня. Спасибо вам огромное.</p>
+            <strong>Контактный номер:</strong> 8(910)142-65-32<br>
+            <strong>Дата отзыва:</strong> 17.08.2025<br>
+            <strong>Район:</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- На модерации -->
+    <section class="ads-category">
+      <h3 class="category-title">На модерации</h3>
+      <div class="ads-grid">
+        <div class="ad-card">
+          <img src="images/собеке.png" alt="Собака" class="ad-image" />
+          <div class="ad-text">
+            <p>Нашёл своего Пса через ваше приложение буквально через 3 дня. Спасибо вам огромное.</p>
+            <strong>Контактный номер:</strong> 8(910)142-65-32<br>
+            <strong>Дата отзыва:</strong> 17.08.2025<br>
+            <strong>Район:</strong>
+          </div>
+        </div>
+        <div class="ad-card">
+          <img src="images/собеке.png" alt="Собака" class="ad-image" />
+          <div class="ad-text">
+            <p>Нашёл своего Пса через ваше приложение буквально через 3 дня. Спасибо вам огромное.</p>
+            <strong>Контактный номер:</strong> 8(910)142-65-32<br>
+            <strong>Дата отзыва:</strong> 17.08.2025<br>
+            <strong>Район:</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Найдено -->
+    <section class="ads-category">
+      <h3 class="category-title">Найдено</h3>
+      <div class="ads-grid">
+        <div class="ad-card">
+          <img src="images/собеке.png" alt="Собака" class="ad-image" />
+          <div class="ad-text">
+            <p>Нашёл своего Пса через ваше приложение буквально через 3 дня. Спасибо вам огромное.</p>
+            <strong>Контактный номер:</strong> 8(910)142-65-32<br>
+            <strong>Дата отзыва:</strong> 17.08.2025<br>
+            <strong>Район:</strong>
+          </div>
+        </div>
+        <div class="ad-card">
+          <img src="images/собеке.png" alt="Собака" class="ad-image" />
+          <div class="ad-text">
+            <p>Нашёл своего Пса через ваше приложение буквально через 3 дня. Спасибо вам огромное.</p>
+            <strong>Контактный номер:</strong> 8(910)142-65-32<br>
+            <strong>Дата отзыва:</strong> 17.08.2025<br>
+            <strong>Район:</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- В архиве -->
+    <section class="ads-category">
+      <h3 class="category-title">В архиве</h3>
+      <div class="ads-grid">
+        <div class="ad-card">
+          <img src="images/собеке.png" alt="Собака" class="ad-image1" />
+          <div class="ad-text">
+            <p>Нашёл своего Пса через ваше приложение буквально через 3 дня. Спасибо вам огромное.</p>
+            <strong>Контактный номер:</strong> 8(910)142-65-32<br>
+            <strong>Дата отзыва:</strong> 17.08.2025<br>
+            <strong>Район:</strong>
+          </div>
+        </div>
+        <div class="ad-card">
+          <img src="images/собеке.png" alt="Собака" class="ad-image1" />
+          <div class="ad-text">
+            <p>Нашёл своего Пса через ваше приложение буквально через 3 дня. Спасибо вам огромное.</p>
+            <strong>Контактный номер:</strong> 8(910)142-65-32<br>
+            <strong>Дата отзыва:</strong> 17.08.2025<br>
+            <strong>Район:</strong>
+          </div>
+        </div>
+        <div class="ad-card">
+          <img src="images/собеке.png" alt="Собака" class="ad-image1" />
+          <div class="ad-text">
+            <p>Нашёл своего Пса через ваше приложение буквально через 3 дня. Спасибо вам огромное.</p>
+            <strong>Контактный номер:</strong> 8(910)142-65-32<br>
+            <strong>Дата отзыва:</strong> 17.08.2025<br>
+            <strong>Район:</strong>
+          </div>
+        </div>
+        <div class="ad-card">
+          <img src="images/собеке.png" alt="Собака" class="ad-image1" />
+          <div class="ad-text">
+            <p>Нашёл своего Пса через ваше приложение буквально через 3 дня. Спасибо вам огромное.</p>
+            <strong>Контактный номер:</strong> 8(910)142-65-32<br>
+            <strong>Дата отзыва:</strong> 17.08.2025<br>
+            <strong>Район:</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!--Подвал-->
+  <footer>
+    <div class="footer-conteiner">
+      <div class="footer-connection">
+        <a href="index.html"><img class="logo-img" src="images/svg/logo.svg" alt="logo" width="100" height="100"
+            loading="lazy"></a>
+
+        <span class="connection"> Связь с нами:</span>
+        <div class="tel">
+          <a href="tel: +78001234567">Телефон: "8(800)123-45-67"</a>
+        </div>
+
+        <div class="mail">
+          <a href="mailto: mail@newlife.ru">Напишите нам: mail@newlife.ru</a>
+
+        </div>
+      </div>
+
+      <div class="social">
+        <center>
+          <a href="http://"><img src="icons/VK Circled.png" alt=""></a>
+          <a href="http://"><img src="icons/Telegram App.png" alt=""></a>
+          <a href="http://"><img src="icons/WhatsApp.png" alt=""></a>
+        </center>
+      </div>
+
+      <div class="footer-navigation">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="">Найдено животное</a></li>
+          <li><a href="search.html">Поиск</a></li>
+        </ul>
+      </div>
+
+
+      <div class="actions-footer">
+        <a href="register.html"><input type="button" value="Регистрация" class="registration-footer"></a>
+        <a href="login.html"><input type="button" value="Авторизация" class="registration-footer"></a>
+        <a href="profile.html"><input type="button" value="личный КАБИНЕТ" class="registration-footer"></a>
+      </div>
+
+    </div>
+  </footer>
+
+  <script src="js/profile.js"></script>
+</body>
+
+</html>

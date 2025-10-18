@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Найдено животное — NewLife</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style/search.css">
+     <style>
+        .container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            min-height: calc(100vh - 150px);
+        }
+
+        .list-panel {
+            background: white;
+            border: 2px solid #8bc34a;
+            border-radius: 15px;
+            padding: 20px;
+            width: 865px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .list-header {
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .dog{
+            display: flex;
+            align-items: center;
+            align-content: center;
+            flex-direction: column;
+            width: 476px;
+            height: 100%;
+        }
+
+        .item {
+            display: flex;
+            flex-direction: column;
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+            display: flex;
+            gap: 15px;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-info p {
+            margin: 3px 0;
+            font-size: 20px;
+            
+        }
+
+        .text{
+            font-size: 24px;
+        }
+
+        .download-btn {
+            display: block;
+            margin: 20px auto;
+            width: 40px;
+            height: 40px;
+            background: black;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        #map {
+            flex: 1;
+            height: 80vh;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+     
+    </style> 
+</head>
+
+<body>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const burger = document.querySelector('.burger-menu');
+            const mobileMenu = document.getElementById('mobile-nav');
+
+            if (!burger || !mobileMenu) return;
+
+            burger.addEventListener('click', () => {
+                const isExpanded = burger.getAttribute('aria-expanded') === 'true';
+                burger.setAttribute('aria-expanded', !isExpanded);
+                mobileMenu.setAttribute('aria-hidden', isExpanded);
+                burger.classList.toggle('active');
+                mobileMenu.classList.toggle('active');
+            });
+
+            // Закрытие меню при клике вне его области (опционально)
+            document.addEventListener('click', (e) => {
+                if (!mobileMenu.contains(e.target) && !burger.contains(e.target) && mobileMenu.classList.contains('active')) {
+                    burger.setAttribute('aria-expanded', 'false');
+                    mobileMenu.setAttribute('aria-hidden', 'true');
+                    burger.classList.remove('active');
+                    mobileMenu.classList.remove('active');
+                }
+            });
+        });
+    </script>
+
+    <body>
+
+        <!-- Шапка -->
+        <header class="header">
+            <a href="index.html"><img class="logo-img" src="images/svg/logo.svg" alt="logo" width="130" height="130"
+                    loading="lazy"></a>
+
+            <!-- Бургер-кнопка (видна только на мобильных) -->
+            <button class="burger-menu" aria-label="Открыть меню" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <!-- Мобильное меню (изначально скрыто) -->
+            <nav class="mobile-menu" id="mobile-nav" aria-hidden="true">
+                <form id="mobile-search-form" class="mobile-search" method="get" autocomplete="on">
+                    <label class="search">
+                        <input type="text" class="pet-search" name="search" placeholder="Поиск" maxlength="500">
+                    </label>
+                </form>
+
+                <ul class="mobile-menu-list">
+                    <li><a href="add.html" class="mobile-menu-link">ДОБАВИТЬ</a></li>
+                    <li><a href="#" class="mobile-menu-link">ОТЗЫВЫ</a></li>
+                    <li><a href="admin.html" class="mobile-menu-link">АДМИНИСТРАЦИЯ</a></li>
+                    <li>
+                        <a href="register.html" class="mobile-btn">РЕГИСТРАЦИЯ</a>
+                    </li>
+                    <li>
+                        <a href="login.html" class="mobile-btn">ЛИЧНЫЙ КАБИНЕТ</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Десктопное меню (скрывается на мобильных) -->
+            <nav class="header-menu" id="nav">
+                <div class="search-menu">
+                    <ul class="menu-list">
+                        <form id="search-form" class="navigation-search" method="get" autocomplete="on">
+                            <label class="search">
+                                <input type="text" class="pet-search" name="search" placeholder="Поиск" maxlength="500">
+                                <button type="submit" class="search-btn"></button>
+                            </label>
+                        </form>
+                </div>
+                <div class="search-menu">
+                    <li class="menu-item">
+                        <a href="add.html" class="menu-link">ДОБАВИТЬ</a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="#" class="menu-link">ОТЗЫВЫ</a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="admin.html" class="menu-link">АДМИНИСТРАЦИЯ</a>
+                    </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Десктопные кнопки (скрываются на мобильных) -->
+            <div class="header-actions">
+                <a href="register.html"><input type="button" value="РЕГИСТРАЦИЯ" class="registration"></a>
+                <a href="login.html"><input type="button" value="ЛИЧНЫЙ КАБИНЕТ" class="registration"></a>
+            </div>
+        </header>
+
+
+        <div class="container">
+            <div class="list-panel">
+                <div class="list-header">
+                    Найдено 64 объявление<br>
+                    <p class="text">Пропала Кошка</p>
+                </div>
+
+                <div class="item">
+                    <div class="conteiner">
+                    <center><img class="dog" src="images/image 13.png" alt="Собака"></center>
+                    </div>
+                    <div class="item-info">
+                        <p><strong>Вид животного:</strong> Собака</p>
+                        <p><strong>Описание:</strong> Пока шёл на свидание, заметил эту собаку в районе Мервино.</p>
+                        <p><strong>Район:</strong> Мервино</p>
+                        <p><strong>Дата, когда было найдено животное:</strong> 13.01.24</p>
+                        <p><strong>Имя нашедшего:</strong> Анатолий</p>
+                        <p><strong>Контактный номер:</strong> 8(915)325-44-44</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="map"></div>
+        </div>
+
+        <!--Подвал-->
+        <footer>
+            <div class="footer-conteiner">
+                <div class="footer-connection">
+                    <a href="index.html"><img class="logo-img" src="images/svg/logo.svg" alt="logo" width="100"
+                            height="100" loading="lazy"></a>
+
+                    <span class="connection"> Связь с нами:</span>
+                    <div class="tel">
+                        <a href="tel: +78001234567">Телефон: "8(800)123-45-67"</a>
+                    </div>
+
+                    <div class="mail">
+                        <a href="mailto: mail@newlife.ru">Напишите нам: mail@newlife.ru</a>
+
+                    </div>
+                </div>
+
+                <div class="social">
+                    <a href="http://"><img src="icons/VK Circled.png" alt=""></a>
+                    <a href="http://"><img src="icons/Telegram App.png" alt=""></a>
+                    <a href="http://"><img src="icons/WhatsApp.png" alt=""></a>
+                </div>
+
+                <div class="footer-navigation">
+                    <ul>
+                        <li><a href="index.html">Главная</a></li>
+                        <li><a href="">Найдено животное</a></li>
+                        <li><a href="search.html">Поиск</a></li>
+                    </ul>
+                </div>
+
+
+                <div class="actions-footer">
+                    <a href="register.html"><input type="button" value="Регистрация" class="registration-footer"></a>
+                    <a href="login.html"><input type="button" value="Авторизация" class="registration-footer"></a>
+                    <a href="profile.html"><input type="button" value="личный КАБИНЕТ" class="registration-footer"></a>
+                </div>
+
+            </div>
+        </footer>
+        <!-- Leaflet JS -->
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script>
+            // Инициализация карты
+            const map = L.map('map').setView([54.6095, 39.7066], 10); // Рязань
+
+            // Подключение тайлов OSM
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+
+            // Пример данных о найденных животных (координаты)
+            const animals = [
+                { lat: 54.6095, lng: 39.7066, name: "Собака", district: "Мервино", date: "13.01.24", foundBy: "Анатолий" },
+                { lat: 54.63, lng: 39.72, name: "Собака", district: "Железнодорожный", date: "19.10.23", foundBy: "Николай" },
+                { lat: 54.61, lng: 39.71, name: "Кошка", district: "Железнодорожный", date: "19.10.23", foundBy: "Никита" },
+                { lat: 54.65, lng: 39.68, name: "Собака", district: "Безлычное", date: "15.02.24", foundBy: "Елена" },
+                { lat: 54.62, lng: 39.75, name: "Кошка", district: "Турлатово", date: "10.03.24", foundBy: "Дмитрий" },
+                { lat: 54.58, lng: 39.65, name: "Собака", district: "Ходынино", date: "05.04.24", foundBy: "Ольга" }
+            ];
+
+            // Добавление маркеров
+            animals.forEach(animal => {
+                const marker = L.marker([animal.lat, animal.lng]).addTo(map);
+                marker.bindPopup(`
+        <strong>${animal.name}</strong><br>
+        Район: ${animal.district}<br>
+        Найдено: ${animal.date}<br>
+        Нашел: ${animal.foundBy}
+      `);
+            });
+
+            // Добавление кластеров (если нужно)
+            // Для этого можно использовать plugin: https://github.com/Leaflet/Leaflet.markercluster
+
+            // При клике на маркер — можно сделать выделение в списке (не реализовано)
+        </script>
+
+    </body>
+
+</html>
